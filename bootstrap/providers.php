@@ -1,5 +1,6 @@
 <?php
 
+use App\Modules\Acquisition\AcquisitionServiceProvider;
 use App\Modules\Catalog\CatalogServiceProvider;
 use App\Modules\Game\GameServiceProvider;
 use App\Modules\Memories\MemoriesServiceProvider;
@@ -24,4 +25,5 @@ return [
     RewardsServiceProvider::class,
     PremiumServiceProvider::class,
     ProgressServiceProvider::class,
+    AcquisitionServiceProvider::class,
 ];

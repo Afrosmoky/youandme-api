@@ -68,6 +68,10 @@ pest()->extend(TestCase::class)
     ->use(RefreshDatabase::class)
     ->in(__DIR__.'/../app/Modules/Progress/Tests');
 
+pest()->extend(TestCase::class)
+    ->use(RefreshDatabase::class)
+    ->in(__DIR__.'/../app/Modules/Acquisition/Tests');
+
 // Races between real processes (pcntl_fork): the rows must be committed for the
 // children to see them, so truncation instead of a wrapping transaction. Runs
 // last in phpunit.xml and cleans up after itself.
