@@ -4,6 +4,7 @@ use App\Http\Middleware\AwardReferralOnFirstOpen;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Request;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -13,6 +14,24 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // jaity.app sits behind Cloudflare. Believe the client address and the
+        // scheme it forwards, but only from its ranges (config/trustedproxy.php
+        // — read by the middleware itself, since config is not loaded yet at this
+        // point), so $request->ip() is the client and per-IP throttles are per
+        // client. NOT X-Forwarded-Host/Port: a client can send those through
+        // Cloudflare, and the links in our mails (verification, password reset)
+        // are built from the request's host — trusting them would let anyone
+        // point a victim's reset link at their own server. Cloudflare keeps the
+        // original Host header, so nothing is lost.
+        $middleware->trustProxies(headers: Request::HEADER_X_FORWARDED_FOR
+            | Request::HEADER_X_FORWARDED_PROTO);
+
+        // And refuse any Host other than APP_URL's domain (and its subdomains),
+        // which also covers requests sent straight to the server's IP, past
+        // Cloudflare. Laravel skips this check in the local environment and in
+        // tests, so neither needs the real domain.
+        $middleware->trustHosts();
+
         // Stateless API: never redirect unauthenticated requests to a login
         // page (there is none). Without this, the auth middleware eagerly calls
         // route('login') while building the AuthenticationException and 500s
