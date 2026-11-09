@@ -165,6 +165,57 @@
     </div>
 </section>
 
+<!-- ===== POBIERZ ===== -->
+{{-- Target of the QR redirect (/get) for desktops and for phones whose store
+     listing is not live yet. Each store button appears once its STORE_URL_* is
+     set (config/store.php), the same per-platform switch the redirect uses. --}}
+@php
+    $iosUrl = config('store.ios_url');
+    $androidUrl = config('store.android_url');
+    $hasIos = is_string($iosUrl) && $iosUrl !== '';
+    $hasAndroid = is_string($androidUrl) && $androidUrl !== '';
+@endphp
+<section id="pobierz" class="py-12 sm:py-16 px-6 border-t border-gold/10">
+    <div class="max-w-3xl mx-auto text-center">
+        @if ($hasIos && $hasAndroid)
+            <h2 class="reveal font-headline text-gold text-3xl sm:text-[40px] mb-4">Pobierzcie Ja&nbsp;i&nbsp;Ty</h2>
+            <p class="reveal reveal-d1 text-sand max-w-2xl mx-auto mb-10 text-lg">
+                Aplikacja jest w&nbsp;App Store i&nbsp;Google Play. Zainstalujcie ją na&nbsp;obu telefonach i&nbsp;połączcie się w&nbsp;parę.
+            </p>
+        @else
+            <h2 class="reveal font-headline text-gold text-3xl sm:text-[40px] mb-4">Ja&nbsp;i&nbsp;Ty jest już prawie gotowe</h2>
+            <p class="reveal reveal-d1 text-sand max-w-2xl mx-auto mb-10 text-lg">
+                Premiera w&nbsp;App Store i&nbsp;Google Play już wkrótce.
+                Zostawcie kontakt, a&nbsp;damy znać, gdy tylko aplikacja będzie do&nbsp;pobrania.
+            </p>
+        @endif
+
+        <div class="reveal reveal-d2 flex flex-col sm:flex-row items-center justify-center gap-4">
+            @if ($hasIos)
+                <a href="{{ $iosUrl }}" rel="noopener" data-store="ios"
+                   class="inline-block w-64 bg-gold text-ink font-bold text-lg px-8 py-4 rounded-sm tracking-wide
+                      transition-all duration-300 hover:bg-goldLight hover:shadow-[0_0_30px_rgba(212,175,55,0.35)]">
+                    App&nbsp;Store
+                </a>
+            @endif
+            @if ($hasAndroid)
+                <a href="{{ $androidUrl }}" rel="noopener" data-store="android"
+                   class="inline-block w-64 bg-gold text-ink font-bold text-lg px-8 py-4 rounded-sm tracking-wide
+                      transition-all duration-300 hover:bg-goldLight hover:shadow-[0_0_30px_rgba(212,175,55,0.35)]">
+                    Google&nbsp;Play
+                </a>
+            @endif
+            @unless ($hasIos && $hasAndroid)
+                <a href="#zapisy"
+                   class="inline-block w-64 border border-gold/60 text-gold font-bold text-lg px-8 py-4 rounded-sm tracking-wide
+                      transition-all duration-300 hover:border-gold hover:text-goldLight">
+                    Zapiszcie się na listę
+                </a>
+            @endunless
+        </div>
+    </div>
+</section>
+
 <!-- ===== CO DOSTAJĄ TESTERZY ===== -->
 <section class="py-12 sm:py-16 px-6 bg-gradient-to-b from-ink via-wineDeep to-ink">
     <div class="max-w-4xl mx-auto">
@@ -372,11 +423,7 @@
         <span class="font-headline text-2xl text-gold">Ja&nbsp;i&nbsp;Ty</span>
 
         <div class="flex items-center gap-8">
-            <!-- TODO: podmień linki gdy Wiktoria założy konta SM -->
-            <a href="#" class="text-sand hover:text-goldLight transition-colors text-sm tracking-wider uppercase">Instagram</a>
-            <span class="w-1 h-1 rounded-full bg-wine"></span>
-            <a href="#" class="text-sand hover:text-goldLight transition-colors text-sm tracking-wider uppercase">TikTok</a>
-            <span class="w-1 h-1 rounded-full bg-wine"></span>
+            <!-- TODO: Instagram i TikTok wrócą tu z prawdziwymi adresami profili. -->
             <a href="mailto:kontakt@jaity.app" class="text-sand hover:text-goldLight transition-colors text-sm tracking-wider uppercase">kontakt@jaity.app</a>
         </div>
 
