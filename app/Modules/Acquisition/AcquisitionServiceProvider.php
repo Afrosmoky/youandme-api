@@ -2,6 +2,7 @@
 
 namespace App\Modules\Acquisition;
 
+use App\Modules\Acquisition\Console\Commands\QrStatsCommand;
 use Illuminate\Support\ServiceProvider;
 
 /**
@@ -17,6 +18,8 @@ class AcquisitionServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        //
+        $this->commands([
+            QrStatsCommand::class,
+        ]);
     }
 }
