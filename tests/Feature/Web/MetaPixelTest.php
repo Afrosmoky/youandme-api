@@ -68,3 +68,12 @@ it('keeps the store badges as plain links that the script listens on', function 
         ->assertSee('href="https://apps.apple.com/app/id1" rel="noopener" data-store="ios"', escape: false)
         ->assertSee('data-store="android"', escape: false);
 });
+
+it('describes the pixel and how to withdraw consent in the privacy policy', function () {
+    $this->get('/privacy')
+        ->assertOk()
+        ->assertSee('Meta Platforms Ireland Ltd.')
+        ->assertSee('art. 6 ust. 1 lit. a RODO')
+        ->assertSee('Ustawienia cookies')
+        ->assertDontSee('Nie sprzedajemy Waszych danych i nie udostępniamy ich w celach reklamowych.');
+});

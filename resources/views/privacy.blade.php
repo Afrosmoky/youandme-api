@@ -30,7 +30,7 @@
     <div class="rule"></div>
 
     <h1>Polityka prywatności</h1>
-    <p class="upd">Ostatnia aktualizacja: 22 września 2026</p>
+    <p class="upd">Ostatnia aktualizacja: 8 grudnia 2026</p>
 
     <p>Aplikacja „Ja i Ty" to gra dla par. Traktujemy Wasze dane — a zwłaszcza to, co piszecie sobie nawzajem — poważnie. Ta polityka wyjaśnia, jakie dane zbieramy, po co, komu je powierzamy i jakie masz prawa.</p>
 
@@ -65,7 +65,10 @@
         <li><strong>Google / Firebase</strong> — powiadomienia push oraz logowanie przez Google.</li>
         <li><strong>Apple</strong> — logowanie przez Apple (jeśli z niego korzystasz).</li>
     </ul>
-    <p>Nie sprzedajemy Waszych danych i nie udostępniamy ich w celach reklamowych.</p>
+    <p>Danych z aplikacji nie sprzedajemy i nie udostępniamy w celach reklamowych.</p>
+
+    <h2>Pliki cookies i pomiar reklam na stronie jaity.app</h2>
+    <p>Jeśli wyrazisz zgodę w banerze na stronie, używamy piksela Meta dostarczanego przez Meta Platforms Ireland Ltd. (Merrion Road, Dublin 4, Irlandia). Piksel zapisuje w Twojej przeglądarce pliki cookies (_fbp, _fbc) i przekazuje Meta informacje o wizycie na stronie oraz o kliknięciu w link do App Store lub Google Play. Celem jest pomiar skuteczności naszych reklam. Podstawą przetwarzania jest Twoja zgoda (art. 6 ust. 1 lit. a RODO). Zgoda jest dobrowolna, a jej brak nie ogranicza dostępu do strony. Możesz ją w każdej chwili wycofać przez link „Ustawienia cookies” w stopce strony. Wycofanie nie wpływa na zgodność z prawem przetwarzania sprzed wycofania. Meta może przetwarzać dane także poza EOG, na zasadach opisanych w swojej polityce prywatności. Bez zgody piksel nie jest ładowany. Sama aplikacja mobilna nie korzysta z piksela Meta.</p>
 
     <h2>Jak długo przechowujemy dane</h2>
     <p>Dane konta i Wasze treści przechowujemy tak długo, jak istnieje konto. Konto usuwamy od razu: razem z nim znikają wszystkie powiązane z nim dane. W logach serwera zostaje tylko wpis z wewnętrznym identyfikatorem konta i datą usunięcia, bez adresu e-mail. Logi serwera wygasają po 14 dniach, a kopie zapasowe bazy są usuwane po 30 dniach. Raporty awarii przechowujemy przez ograniczony czas.</p>
