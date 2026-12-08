@@ -1,0 +1,11 @@
+{
+  "resources/css/landing.css": {
+    "file": "assets/landing-XjLt0RvB.css",
+    "name": "landing",
+    "names": [
+      "landing.css"
+    ],
+    "src": "resources/css/landing.css",
+    "isEntry": true
+  }
+}
