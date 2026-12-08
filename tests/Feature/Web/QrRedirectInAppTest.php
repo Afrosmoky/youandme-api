@@ -1,14 +1,12 @@
 <?php
 
 use App\Support\InAppBrowser;
-use App\Support\StoreAppLink;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Testing\TestResponse;
 
 /*
- | /get inside social apps' built-in browsers: a page with a button that opens
- | the store app, instead of a redirect to the store's web page. Plain browsers
- | keep the 302 (QrRedirectTest).
+ | /get inside social apps' built-in browsers: a redirect to the landing page
+ | (whose https store badges reach the store app; itms-apps:// did not, in
+ | Messenger on iOS), counted as in_app. Plain browsers: QrRedirectTest.
  */
 
 const INAPP_APP_STORE_URL = 'https://apps.apple.com/pl/app/id6800611534';
@@ -36,60 +34,30 @@ function inAppQrVisits(): array
         ->map(fn ($row) => [...(array) $row, 'in_app' => (bool) $row->in_app])->all();
 }
 
-function assertSelfContainedPage(TestResponse $response): void
-{
-    $response->assertOk()
-        ->assertHeader('Content-Type', 'text/html; charset=UTF-8')
-        ->assertSee('<meta name="robots" content="noindex">', escape: false);
+it('sends a social app\'s built-in browser to the landing page, marked in-app', function (string $userAgent, string $platform) {
+    $this->withHeader('User-Agent', $userAgent)->get('/get?s=ig-bio')
+        ->assertStatus(302)
+        ->assertRedirect('/#pobierz')
+        ->assertHeader('Cache-Control', 'no-store, private');
 
-    $html = (string) $response->getContent();
-
-    expect($response->headers->get('X-Robots-Tag'))->toBe('noindex')
-        ->and($response->headers->get('Cache-Control'))->toContain('no-store')
-        ->and($response->headers->getCookies())->toBe([])
-        // Nothing loaded from anywhere: no external scripts, styles, fonts or images.
-        ->and($html)->not->toMatch('/<(script|img|link)\b/i')
-        ->and($html)->not->toMatch('/(src|href)="(https?:)?\/\/(?!apps\.apple\.com|play\.google\.com|jaity\.app)/i');
-}
-
-it('gives Instagram on an iPhone a button that opens the App Store app', function () {
-    $response = $this->withHeader('User-Agent', INSTAGRAM_IOS_UA)->get('/get?s=ig-bio');
-
-    assertSelfContainedPage($response);
-    $response->assertSee('href="itms-apps://apps.apple.com/app/id6800611534"', escape: false)
-        ->assertSee('Pobierz z App Store')
-        ->assertSee('Otwórz w&nbsp;Safari', escape: false)
-        ->assertDontSee('intent://', escape: false);
-
-    expect(inAppQrVisits())->toBe([['source' => 'ig-bio', 'platform' => 'ios', 'target' => 'store', 'in_app' => true]]);
-});
-
-it('gives Messenger on Android a Google Play intent with the web listing as fallback', function () {
-    $response = $this->withHeader('User-Agent', MESSENGER_ANDROID_UA)->get('/get?s=ulotka');
-
-    assertSelfContainedPage($response);
-    $response->assertSee(
-        'href="intent://details?id=com.youandmemobile#Intent;scheme=market;package=com.android.vending;'
-            .'S.browser_fallback_url=https%3A%2F%2Fplay.google.com%2Fstore%2Fapps%2Fdetails%3Fid%3Dcom.youandmemobile;end"',
-        escape: false,
-    )
-        ->assertSee('Pobierz z Google Play')
-        ->assertSee('Otwórz w&nbsp;Chrome', escape: false);
-
-    expect(inAppQrVisits())->toBe([['source' => 'ulotka', 'platform' => 'android', 'target' => 'store', 'in_app' => true]]);
-});
-
-it('treats the other social apps the same way', function (string $userAgent, string $platform) {
-    $this->withHeader('User-Agent', $userAgent)->get('/get?s=tiktok')
-        ->assertOk()
-        ->assertSee('data-store="'.$platform.'"', escape: false);
-
-    expect(inAppQrVisits()[0]['in_app'])->toBeTrue();
+    expect(inAppQrVisits())->toBe([['source' => 'ig-bio', 'platform' => $platform, 'target' => 'landing', 'in_app' => true]]);
 })->with([
+    'Instagram iOS' => [INSTAGRAM_IOS_UA, 'ios'],
+    'Messenger Android' => [MESSENGER_ANDROID_UA, 'android'],
     'Facebook iOS' => [FACEBOOK_IOS_UA, 'ios'],
     'TikTok Android' => [TIKTOK_ANDROID_UA, 'android'],
     'LINE iOS' => [LINE_IOS_UA, 'ios'],
 ]);
+
+it('marks an in-app visit even while the store listing is not set', function () {
+    config(['store.ios_url' => '']);
+
+    $this->withHeader('User-Agent', INSTAGRAM_IOS_UA)->get('/get')
+        ->assertStatus(302)
+        ->assertRedirect('/#pobierz');
+
+    expect(inAppQrVisits())->toBe([['source' => 'brak', 'platform' => 'ios', 'target' => 'landing', 'in_app' => true]]);
+});
 
 it('still redirects plain browsers and counts them as not in-app', function (string $userAgent, string $location, string $platform, string $target) {
     $this->withHeader('User-Agent', $userAgent)->get('/get?s=naklejka')
@@ -103,31 +71,19 @@ it('still redirects plain browsers and counts them as not in-app', function (str
     'desktop' => [CHROME_DESKTOP_UA, '/#pobierz', 'other', 'landing'],
 ]);
 
-it('redirects an in-app browser to the landing page while its store is not set', function () {
-    config(['store.ios_url' => '']);
-
-    $this->withHeader('User-Agent', INSTAGRAM_IOS_UA)->get('/get?s=ig-bio')
-        ->assertStatus(302)
-        ->assertRedirect('/#pobierz');
-
-    expect(inAppQrVisits())->toBe([['source' => 'ig-bio', 'platform' => 'ios', 'target' => 'landing', 'in_app' => false]]);
-});
-
-it('gives an in-app browser the plain redirect on HEAD and does not count it', function () {
+it('gives an in-app browser a plain redirect on HEAD and does not count it', function () {
     $this->call('HEAD', '/get?s=ig-bio', server: ['HTTP_USER_AGENT' => INSTAGRAM_IOS_UA])
         ->assertStatus(302)
-        ->assertRedirect(INAPP_APP_STORE_URL);
+        ->assertRedirect('/#pobierz');
 
     expect(inAppQrVisits())->toBe([]);
 });
 
-it('shows the preview card, not the store button, to facebookexternalhit', function () {
+it('still shows facebookexternalhit the preview card and does not count it', function () {
     $this->withHeader('User-Agent', 'facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)')
         ->get('/get?s=ig-bio')
         ->assertOk()
-        ->assertSee('<meta property="og:title"', escape: false)
-        ->assertDontSee('itms-apps://', escape: false)
-        ->assertDontSee('intent://', escape: false);
+        ->assertSee('<meta property="og:title"', escape: false);
 
     expect(inAppQrVisits())->toBe([]);
 });
@@ -146,13 +102,3 @@ it('recognises in-app browsers by their User-Agent', function (string $userAgent
     'desktop' => [CHROME_DESKTOP_UA, false],
     'empty' => ['', false],
 ]);
-
-it('builds store app links from the listing URLs, falling back to them', function () {
-    expect(StoreAppLink::ios(INAPP_APP_STORE_URL))->toBe('itms-apps://apps.apple.com/app/id6800611534')
-        ->and(StoreAppLink::ios('https://apps.apple.com/pl/app/ja-i-ty/id6800611534?l=pl'))->toBe('itms-apps://apps.apple.com/app/id6800611534')
-        ->and(StoreAppLink::ios('https://example.com/app'))->toBe('https://example.com/app')
-        ->and(StoreAppLink::android('https://play.google.com/store/apps/details?id=com.youandmemobile&hl=pl'))
-        ->toBe('intent://details?id=com.youandmemobile#Intent;scheme=market;package=com.android.vending;S.browser_fallback_url='
-            .rawurlencode('https://play.google.com/store/apps/details?id=com.youandmemobile&hl=pl').';end')
-        ->and(StoreAppLink::android('https://play.google.com/store/apps/details?id=x;end'))->toBe('https://play.google.com/store/apps/details?id=x;end');
-});

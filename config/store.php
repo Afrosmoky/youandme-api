@@ -17,9 +17,9 @@ return [
 
     /*
     | Built-in browsers of social apps, matched case-sensitively anywhere in the
-    | User-Agent. A plain https store link often opens the store's web page in
-    | there instead of the store app, so /get shows these a page with an
-    | "open the store" button (itms-apps:// / intent://) instead of redirecting.
+    | User-Agent. A redirect to the store may not reach the store app from in
+    | there, so /get sends these to the landing page (download section), whose
+    | store badges do, and counts the visit as in_app.
     | Case matters: "Line/" and not "line", which would match "Linux" in every
     | Android User-Agent.
     */
