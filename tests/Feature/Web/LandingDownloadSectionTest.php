@@ -22,8 +22,7 @@ it('says coming soon and offers no store button before launch', function () {
     $this->get('/')
         ->assertOk()
         ->assertSee('jest już prawie gotowe', escape: false)
-        ->assertDontSee('data-store=', escape: false)
-        ->assertSee('Zapiszcie się na listę');
+        ->assertDontSee('data-store=', escape: false);
 });
 
 it('shows both store buttons once both listings are set', function () {
@@ -34,8 +33,7 @@ it('shows both store buttons once both listings are set', function () {
         ->assertSee('Pobierzcie Ja&nbsp;i&nbsp;Ty', escape: false)
         ->assertSee('href="'.LANDING_APP_STORE.'" rel="noopener" data-store="ios"', escape: false)
         ->assertSee('href="'.e(LANDING_PLAY).'" rel="noopener" data-store="android"', escape: false)
-        ->assertDontSee('jest już prawie gotowe', escape: false)
-        ->assertDontSee('Zapiszcie się na listę');
+        ->assertDontSee('jest już prawie gotowe', escape: false);
 });
 
 it('shows only the live store while the other platform is still coming', function () {
@@ -51,3 +49,16 @@ it('shows only the live store while the other platform is still coming', functio
 it('has no placeholder links left in the footer', function () {
     $this->get('/')->assertOk()->assertDontSee('href="#"', escape: false);
 });
+
+it('carries nothing left over from the beta signup', function (string $ios, string $android) {
+    config(['store.ios_url' => $ios, 'store.android_url' => $android]);
+
+    $html = $this->get('/')->assertOk()->getContent();
+
+    expect($html)->not->toMatch('/beta|tester|premium|kredyt|testflight|docs\.google\.com\/forms|#zapisy/i');
+})->with([
+    'before launch' => ['', ''],
+    'ios only' => [LANDING_APP_STORE, ''],
+    'android only' => ['', LANDING_PLAY],
+    'both stores' => [LANDING_APP_STORE, LANDING_PLAY],
+]);

@@ -3,15 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ja i Ty — aplikacja dla dwojga. Zostańcie testerami</title>
-    <meta name="description" content="Codzienne pytanie, rytuał tygodnia i wspólne wspomnienia. Ja i Ty — aplikacja mobilna dla par. Zapisz się do testów: pierwsze 200 par otrzyma konto Premium na zawsze.">
-    <meta property="og:title" content="Ja i Ty — są pytania, których sobie nie zadajecie. Jeszcze.">
-    <meta property="og:description" content="Aplikacja mobilna dla par: codzienne pytanie, rytuał tygodnia, wspólne wspomnienia. Pierwsze 200 par testerów otrzyma Premium na zawsze.">
-    <meta property="og:url" content="https://jaity.app/">
-    <meta property="og:type" content="website">
-    <meta property="og:locale" content="pl_PL">
+    <title>Ja i Ty — aplikacja dla dwojga</title>
+    <meta name="description" content="Codzienne pytanie, rytuał tygodnia i wspólne wspomnienia. Ja i Ty — aplikacja mobilna dla par, w App Store i Google Play.">
+    <link rel="canonical" href="https://jaity.app/">
+    @include('partials.og-meta')
     <meta name="theme-color" content="#0E0E0E">
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='0.9em' font-size='90' fill='%23D4AF37'%3E%26hearts%3B%3C/text%3E%3C/svg%3E">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -81,7 +79,6 @@
             background: radial-gradient(ellipse 70% 50% at 50% 42%, rgba(212,175,55,0.07), transparent 70%);
         }
 
-        input, select { color-scheme: dark; }
     </style>
 </head>
 <body class="font-body text-cream antialiased overflow-x-hidden">
@@ -95,7 +92,7 @@
 
     <nav class="flex items-center justify-between px-8 sm:px-14 pt-10">
         <span class="font-headline text-2xl tracking-wide text-gold">Ja&nbsp;i&nbsp;Ty</span>
-        <a href="#zapisy" class="hidden sm:inline-block text-sm text-sand hover:text-goldLight transition-colors tracking-wider uppercase">Zostańcie testerami</a>
+        <a href="#pobierz" class="hidden sm:inline-block text-sm text-sand hover:text-goldLight transition-colors tracking-wider uppercase">Pobierz aplikację</a>
     </nav>
 
     <div class="flex-1 flex flex-col items-center justify-center text-center px-6 pb-16">
@@ -112,13 +109,12 @@
         </p>
 
         <div class="reveal reveal-d3 mt-12 flex flex-col items-center gap-4">
-            <a href="#zapisy"
+            <a href="#pobierz"
                class="inline-block bg-gold text-ink font-body font-bold text-lg px-10 py-4 rounded-sm tracking-wide
                   transition-all duration-300 hover:bg-goldLight hover:shadow-[0_0_30px_rgba(212,175,55,0.35)]
                   active:bg-wine active:text-cream">
-                Zostańcie testerami
+                Pobierzcie aplikację
             </a>
-            <p class="text-sm text-sand">Pierwsze 200 par otrzyma konto Premium na&nbsp;zawsze.</p>
         </div>
     </div>
 
@@ -180,239 +176,30 @@
         @if ($hasIos && $hasAndroid)
             <h2 class="reveal font-headline text-gold text-3xl sm:text-[40px] mb-4">Pobierzcie Ja&nbsp;i&nbsp;Ty</h2>
             <p class="reveal reveal-d1 text-sand max-w-2xl mx-auto mb-10 text-lg">
-                Aplikacja jest w&nbsp;App Store i&nbsp;Google Play. Zainstalujcie ją na&nbsp;obu telefonach i&nbsp;połączcie się w&nbsp;parę.
+                Aplikacja jest w&nbsp;App Store i&nbsp;Google Play. Wystarczy jeden telefon i&nbsp;jedno konto dla Was dwojga.
             </p>
         @else
             <h2 class="reveal font-headline text-gold text-3xl sm:text-[40px] mb-4">Ja&nbsp;i&nbsp;Ty jest już prawie gotowe</h2>
             <p class="reveal reveal-d1 text-sand max-w-2xl mx-auto mb-10 text-lg">
-                Premiera w&nbsp;App Store i&nbsp;Google Play już wkrótce.
-                Zostawcie kontakt, a&nbsp;damy znać, gdy tylko aplikacja będzie do&nbsp;pobrania.
+                Wkrótce w&nbsp;App Store i&nbsp;Google Play.
             </p>
         @endif
 
         <div class="reveal reveal-d2 flex flex-col sm:flex-row items-center justify-center gap-4">
+            {{-- Official store badges, unaltered (both stores' guidelines forbid
+                 restyling them); same height side by side. --}}
             @if ($hasIos)
                 <a href="{{ $iosUrl }}" rel="noopener" data-store="ios"
-                   class="inline-block w-64 bg-gold text-ink font-bold text-lg px-8 py-4 rounded-sm tracking-wide
-                      transition-all duration-300 hover:bg-goldLight hover:shadow-[0_0_30px_rgba(212,175,55,0.35)]">
-                    App&nbsp;Store
+                   class="inline-block transition-opacity duration-300 hover:opacity-85">
+                    <img src="/images/badges/app-store-pl.svg" alt="Pobierz w App Store" class="h-[54px] w-auto" width="162" height="54">
                 </a>
             @endif
             @if ($hasAndroid)
                 <a href="{{ $androidUrl }}" rel="noopener" data-store="android"
-                   class="inline-block w-64 bg-gold text-ink font-bold text-lg px-8 py-4 rounded-sm tracking-wide
-                      transition-all duration-300 hover:bg-goldLight hover:shadow-[0_0_30px_rgba(212,175,55,0.35)]">
-                    Google&nbsp;Play
+                   class="inline-block transition-opacity duration-300 hover:opacity-85">
+                    <img src="/images/badges/google-play-pl.png" alt="Pobierz z Google Play" class="h-[54px] w-auto" width="183" height="54">
                 </a>
             @endif
-            @unless ($hasIos && $hasAndroid)
-                <a href="#zapisy"
-                   class="inline-block w-64 border border-gold/60 text-gold font-bold text-lg px-8 py-4 rounded-sm tracking-wide
-                      transition-all duration-300 hover:border-gold hover:text-goldLight">
-                    Zapiszcie się na listę
-                </a>
-            @endunless
-        </div>
-    </div>
-</section>
-
-<!-- ===== CO DOSTAJĄ TESTERZY ===== -->
-<section class="py-12 sm:py-16 px-6 bg-gradient-to-b from-ink via-wineDeep to-ink">
-    <div class="max-w-4xl mx-auto">
-        <div class="reveal flex items-center justify-center gap-4 mb-4">
-            <span class="h-px w-12 bg-wine"></span>
-            <h2 class="font-headline text-gold text-3xl sm:text-[40px] text-center">Dla pierwszych par</h2>
-            <span class="h-px w-12 bg-wine"></span>
-        </div>
-        <p class="reveal reveal-d1 text-center text-sand max-w-2xl mx-auto mb-16 text-lg">
-            Budujemy Ja i Ty razem z parami, które wejdą do gry przed wszystkimi innymi.
-        </p>
-
-        <div class="space-y-10">
-            <div class="reveal flex gap-6 items-start">
-                <span class="font-headline text-gold/50 text-4xl leading-none select-none">01</span>
-                <div>
-                    <h3 class="font-headline text-cream text-xl mb-2">Dostęp przedpremierowy</h3>
-                    <p class="text-sand text-[17px] leading-relaxed max-w-xl">Zagracie w Ja i Ty zanim aplikacja trafi do App Store i Google Play.</p>
-                </div>
-            </div>
-
-            <div class="reveal reveal-d1 flex gap-6 items-start">
-                <span class="font-headline text-gold/50 text-4xl leading-none select-none">02</span>
-                <div>
-                    <h3 class="font-headline text-cream text-xl mb-2">Premium na zawsze</h3>
-                    <p class="text-sand text-[17px] leading-relaxed max-w-xl">Pierwsze 200 par testerów otrzyma dożywotnie konto Premium — wszystkie talie i funkcje, bez opłat, na zawsze.</p>
-                </div>
-            </div>
-
-            <div class="reveal reveal-d2 flex gap-6 items-start">
-                <span class="font-headline text-gold/50 text-4xl leading-none select-none">03</span>
-                <div>
-                    <h3 class="font-headline text-cream text-xl mb-2">Realny wpływ na produkt</h3>
-                    <p class="text-sand text-[17px] leading-relaxed max-w-xl">Wasz feedback zdecyduje, jak będzie wyglądać finalna wersja — od pytań po funkcje.</p>
-                </div>
-            </div>
-        </div>
-    </div>
-</section>
-
-<!-- ===== GRUPA IG ===== -->
-<section class="py-12 sm:py-16 px-6 border-t border-gold/10">
-    <div class="max-w-4xl mx-auto grid sm:grid-cols-2 gap-12 items-center">
-        <div class="reveal text-center sm:text-left order-2 sm:order-1">
-            <h2 class="font-headline text-gold text-3xl sm:text-[40px] mb-5">Dołączcie do grupy testerów</h2>
-            <p class="text-sand text-lg leading-relaxed mb-4">
-                Prowadzimy grupę testerów na Instagramie — wrzucamy tam nowości, pomagamy przy instalacji
-                i pokazujemy kulisy bety. Zeskanujcie kod telefonem, żeby dołączyć do czatu.
-            </p>
-            <p class="text-sand/70 text-sm">Zeskanuj aparatem albo w aplikacji Instagram.</p>
-        </div>
-        <div class="reveal reveal-d1 flex justify-center order-1 sm:order-2">
-            <img src="/storage/qr-testerzy.png"
-                 alt="Kod QR — grupa testerów Ja i Ty na Instagramie"
-                 width="387" height="621" loading="lazy"
-                 class="w-[240px] sm:w-[260px] max-w-full rounded-xl border border-gold/20 shadow-[0_0_40px_rgba(212,175,55,0.15)]">
-        </div>
-    </div>
-</section>
-
-<!-- ===== FORMULARZ ===== -->
-<section id="zapisy" class="py-12 sm:py-16 px-6">
-    <div class="max-w-xl mx-auto">
-        <h2 class="reveal font-headline text-gold text-3xl sm:text-[40px] text-center mb-4">Zostańcie testerami</h2>
-        <p class="reveal reveal-d1 text-center text-sand mb-12 text-lg">
-            Zostawcie kontakt — odezwiemy się przed startem zamkniętej bety.
-            Liczba miejsc z&nbsp;dożywotnim Premium jest ograniczona do&nbsp;200&nbsp;par.
-        </p>
-
-        <form id="tester-form" class="reveal reveal-d2 space-y-6" novalidate>
-            <div>
-                <label for="f-name" class="block text-sm tracking-wider uppercase text-sand mb-2">Imię</label>
-                <input type="text" id="f-name" name="name" autocomplete="given-name"
-                       class="w-full bg-inkSoft border border-gold/25 rounded-sm px-4 py-3 text-cream placeholder-sand/50
-                        focus:outline-none focus:border-gold transition-colors"
-                       placeholder="Twoje imię">
-            </div>
-
-            <div>
-                <label for="f-email" class="block text-sm tracking-wider uppercase text-sand mb-2">E-mail <span class="text-gold">*</span></label>
-                <input type="email" id="f-email" name="email" required autocomplete="email"
-                       class="w-full bg-inkSoft border border-gold/25 rounded-sm px-4 py-3 text-cream placeholder-sand/50
-                        focus:outline-none focus:border-gold transition-colors"
-                       placeholder="adres@email.pl">
-                <p id="email-error" class="hidden text-wine text-sm mt-2 brightness-[2.2]">Podaj poprawny adres e-mail.</p>
-            </div>
-
-            <div>
-                <label for="f-device" class="block text-sm tracking-wider uppercase text-sand mb-2">Jakiego telefonu używacie? <span class="text-gold">*</span></label>
-                <select id="f-device" name="device" required
-                        class="w-full bg-inkSoft border border-gold/25 rounded-sm px-4 py-3 text-cream
-                         focus:outline-none focus:border-gold transition-colors">
-                    <option value="">— wybierz —</option>
-                    <option>Android</option>
-                    <option>iPhone (iOS)</option>
-                </select>
-                <p id="device-error" class="hidden text-wine text-sm mt-2 brightness-[2.2]">Wybierz system telefonu.</p>
-            </div>
-
-            <div>
-                <label for="f-duration" class="block text-sm tracking-wider uppercase text-sand mb-2">Od jak dawna jesteście razem? <span class="normal-case text-sand/60">(opcjonalnie)</span></label>
-                <select id="f-duration" name="duration"
-                        class="w-full bg-inkSoft border border-gold/25 rounded-sm px-4 py-3 text-cream
-                         focus:outline-none focus:border-gold transition-colors">
-                    <option value="">— wybierz —</option>
-                    <option>Mniej niż rok</option>
-                    <option>1–3 lata</option>
-                    <option>3–7 lat</option>
-                    <option>Ponad 7 lat</option>
-                </select>
-            </div>
-
-            <!-- honeypot -->
-            <input type="text" name="website" id="f-website" tabindex="-1" autocomplete="off" class="hidden" aria-hidden="true">
-
-            <button type="submit" id="f-submit"
-                    class="w-full bg-gold text-ink font-bold text-lg py-4 rounded-sm tracking-wide
-                       transition-all duration-300 hover:bg-goldLight hover:shadow-[0_0_30px_rgba(212,175,55,0.35)]
-                       disabled:opacity-60 disabled:cursor-wait">
-                Zapisz nas na listę
-            </button>
-
-            <p class="text-xs text-sand/70 text-center leading-relaxed">
-                Zapisując się, zgadzasz się na kontakt mailowy w sprawie testów aplikacji Ja i Ty.
-                Żadnego spamu — tylko informacje o starcie bety.
-            </p>
-        </form>
-
-        <div id="form-success" class="hidden text-center py-10">
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-14 h-14 mx-auto text-gold mb-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.2">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
-            <h3 class="font-headline text-gold text-3xl mb-4">Jesteście na liście.</h3>
-            <!-- domyślny / Android: mail w ciągu 24h -->
-            <div id="success-default">
-                <p class="text-cream/85 text-lg leading-relaxed max-w-md mx-auto">
-                    Dziękujemy! W&nbsp;ciągu 24&nbsp;godzin wyślemy na Wasz adres e-mail
-                    zaproszenie do&nbsp;testów wraz z&nbsp;instrukcją krok po&nbsp;kroku —
-                    jak pobrać i&nbsp;uruchomić aplikację.
-                </p>
-                <p class="text-sand text-sm mt-5 max-w-md mx-auto">
-                    Nie widzicie wiadomości? Zajrzyjcie do&nbsp;folderu spam i&nbsp;przeciągnijcie ją
-                    do&nbsp;odebranych — dzięki temu kolejne na&nbsp;pewno do&nbsp;Was trafią.
-                </p>
-            </div>
-
-            <!-- iPhone: od razu instalacja przez TestFlight -->
-            <div id="success-ios" class="hidden max-w-md mx-auto text-left">
-                <p class="text-cream/85 text-lg leading-relaxed text-center mb-6">
-                    Macie iPhone? Nie musicie czekać na maila — zainstalujcie od&nbsp;razu przez TestFlight.
-                </p>
-                <div class="text-sand text-[15px] leading-relaxed space-y-3 mb-7">
-                    <p><span class="text-gold font-bold">1.</span> Kliknijcie przycisk poniżej <b class="text-cream">na iPhonie</b>.</p>
-                    <p><span class="text-gold font-bold">2.</span> Jeśli nie macie aplikacji <b class="text-cream">TestFlight</b>, App&nbsp;Store zaproponuje jej instalację — zainstalujcie.</p>
-                    <p><span class="text-gold font-bold">3.</span> W&nbsp;TestFlight przy „Ja i Ty" kliknijcie <b class="text-cream">„Zainstaluj"</b>.</p>
-                    <p><span class="text-gold font-bold">4.</span> Otwórzcie aplikację i&nbsp;załóżcie konto.</p>
-                </div>
-                <div class="text-center">
-                    <a href="https://testflight.apple.com/join/4TBdgSgj" target="_blank" rel="noopener"
-                       class="inline-block bg-gold text-ink font-bold text-lg px-10 py-4 rounded-sm tracking-wide
-                          transition-all duration-300 hover:bg-goldLight hover:shadow-[0_0_30px_rgba(212,175,55,0.35)]">
-                        Zainstaluj przez TestFlight
-                    </a>
-                </div>
-                <p class="text-sand/70 text-sm text-center mt-4">
-                    Coś nie działa? Napiszcie na <a href="mailto:kontakt@jaity.app" class="text-gold">kontakt@jaity.app</a>.
-                </p>
-            </div>
-        </div>
-    </div>
-</section>
-
-<!-- ===== TIMELINE ===== -->
-<section class="py-12 px-6 border-t border-gold/10">
-    <div class="max-w-4xl mx-auto">
-        <h2 class="reveal font-headline text-gold text-3xl sm:text-[40px] text-center mb-16">Co dalej?</h2>
-
-        <div class="grid sm:grid-cols-3 gap-10 sm:gap-6 text-center relative">
-            <div class="hidden sm:block absolute top-[7px] left-[16.7%] right-[16.7%] h-px bg-gradient-to-r from-gold/40 via-gold/20 to-gold/40" aria-hidden="true"></div>
-
-            <div class="reveal relative">
-                <span class="block w-3.5 h-3.5 mx-auto rounded-full bg-gold mb-5 relative z-10"></span>
-                <h3 class="font-headline text-cream text-xl mb-2">Czerwiec</h3>
-                <p class="text-sand text-[17px]">Zapisy par testerów — właśnie trwają.</p>
-            </div>
-
-            <div class="reveal reveal-d1 relative">
-                <span class="block w-3.5 h-3.5 mx-auto rounded-full border border-gold bg-ink mb-5 relative z-10"></span>
-                <h3 class="font-headline text-cream text-xl mb-2">Sierpień</h3>
-                <p class="text-sand text-[17px]">Zamknięta beta dla zapisanych par.</p>
-            </div>
-
-            <div class="reveal reveal-d2 relative">
-                <span class="block w-3.5 h-3.5 mx-auto rounded-full border border-gold/50 bg-ink mb-5 relative z-10"></span>
-                <h3 class="font-headline text-cream text-xl mb-2">Przełom lata i jesieni</h3>
-                <p class="text-sand text-[17px]">Premiera w App Store i Google Play.</p>
-            </div>
         </div>
     </div>
 </section>
@@ -423,40 +210,15 @@
         <span class="font-headline text-2xl text-gold">Ja&nbsp;i&nbsp;Ty</span>
 
         <div class="flex items-center gap-8">
-            <!-- TODO: Instagram i TikTok wrócą tu z prawdziwymi adresami profili. -->
+            {{-- TODO: Instagram and TikTok come back here with the real profile addresses. --}}
             <a href="mailto:kontakt@jaity.app" class="text-sand hover:text-goldLight transition-colors text-sm tracking-wider uppercase">kontakt@jaity.app</a>
         </div>
 
-        <p class="text-sand/60 text-sm">Startup w budowie — tworzony przez dwoje ludzi: programistę i&nbsp;studentkę psychologii.</p>
         <p class="text-sand/40 text-xs">© <span id="year">2026</span> Ja i Ty. Wszystkie prawa zastrzeżone.</p>
     </div>
 </footer>
 
 <script>
-    /* ============================================================
-       KONFIGURACJA FORMULARZA — Google Forms (ukryty POST)
-       ------------------------------------------------------------
-       1. Google Form z 4 pytaniami: imię, e-mail, długość związku
-          (krótka odpowiedź) + "Jakiego telefonu używacie?"
-          (jednokrotny wybór: Android / iPhone (iOS)).
-          NIE włączać "Zbieraj adresy e-mail", NIE wymagać logowania,
-          NIE limitować do 1 odpowiedzi.
-       2. Otwórz formularz → ⋮ → "Pobierz wstępnie wypełniony link"
-          → wypełnij wszystkie pola → skopiuj link.
-       3. Z linku wyciągnij: adres (zamień /viewform na /formResponse)
-          oraz identyfikatory entry.XXXXXXX dla każdego pola.
-       4. Wklej poniżej. Gotowe.
-       ============================================================ */
-    const FORM_CONFIG = {
-        action: 'https://docs.google.com/forms/d/e/1FAIpQLSel79N29JlnJGgRUxKdiVWsOxyuDR0Efh_jNNfM8wA7R9-nKA/formResponse',
-        fields: {
-            name: 'entry.390699125',
-            email: 'entry.865627962',
-            duration: 'entry.615215330',
-            device: 'entry.858243804'
-        }
-    };
-
     // --- Fade-in na scroll ---
     const observer = new IntersectionObserver((entries) => {
         entries.forEach((entry) => {
@@ -467,68 +229,6 @@
         });
     }, { threshold: 0.15 });
     document.querySelectorAll('.reveal').forEach((el) => observer.observe(el));
-
-    // --- Formularz ---
-    const form = document.getElementById('tester-form');
-    const successBox = document.getElementById('form-success');
-    const emailInput = document.getElementById('f-email');
-    const emailError = document.getElementById('email-error');
-    const deviceInput = document.getElementById('f-device');
-    const deviceError = document.getElementById('device-error');
-    const submitBtn = document.getElementById('f-submit');
-
-    form.addEventListener('submit', async (e) => {
-        e.preventDefault();
-
-        // honeypot — boty wypełniają ukryte pole
-        if (document.getElementById('f-website').value !== '') return;
-
-        const email = emailInput.value.trim();
-        const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email);
-        if (!emailOk) {
-            emailError.classList.remove('hidden');
-            emailInput.focus();
-            return;
-        }
-        emailError.classList.add('hidden');
-
-        // telefon wymagany — steruje instrukcją, którą dostaną w mailu
-        if (!deviceInput.value) {
-            deviceError.classList.remove('hidden');
-            deviceInput.focus();
-            return;
-        }
-        deviceError.classList.add('hidden');
-
-        submitBtn.disabled = true;
-        submitBtn.textContent = 'Zapisujemy…';
-
-        if (FORM_CONFIG.action.includes('FORM_ID_TUTAJ')) {
-            console.warn('FORM_CONFIG zawiera placeholder — zgłoszenie NIE zostało wysłane do Google Forms. Uzupełnij konfigurację przed wdrożeniem!');
-        } else {
-            const data = new FormData();
-            data.append(FORM_CONFIG.fields.name, document.getElementById('f-name').value.trim());
-            data.append(FORM_CONFIG.fields.email, email);
-            data.append(FORM_CONFIG.fields.duration, document.getElementById('f-duration').value);
-            data.append(FORM_CONFIG.fields.device, deviceInput.value);
-            try {
-                await fetch(FORM_CONFIG.action, { method: 'POST', mode: 'no-cors', body: data });
-            } catch (err) {
-                // no-cors i tak nie daje odczytu odpowiedzi; błędy sieci ignorujemy świadomie
-                console.error('Błąd wysyłki:', err);
-            }
-        }
-
-        // iPhone → pokaż od razu instalację przez TestFlight; reszta → mail w 24h
-        if (deviceInput.value === 'iPhone (iOS)') {
-            document.getElementById('success-default').classList.add('hidden');
-            document.getElementById('success-ios').classList.remove('hidden');
-        }
-
-        form.classList.add('hidden');
-        successBox.classList.remove('hidden');
-        successBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    });
 
     document.getElementById('year').textContent = new Date().getFullYear();
 </script>
