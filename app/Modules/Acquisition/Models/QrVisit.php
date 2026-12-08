@@ -24,11 +24,22 @@ class QrVisit extends Model
         'source',
         'platform',
         'target',
+        'in_app',
+    ];
+
+    /**
+     * Mirrors the column default: create() does not read DB defaults back.
+     *
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'in_app' => false,
     ];
 
     /** @var array<string, string> */
     protected $casts = [
         'target' => QrTarget::class,
+        'in_app' => 'boolean',
         'created_at' => 'immutable_datetime',
     ];
 

@@ -5,11 +5,15 @@ use App\Modules\Acquisition\Support\QrTarget;
 
 it('prints the last 30 days by default', function () {
     QrVisit::factory()->count(2)->create(['source' => 'naklejka', 'platform' => 'ios', 'target' => QrTarget::Store, 'created_at' => now()->subDays(29)]);
+    QrVisit::factory()->create(['source' => 'naklejka', 'platform' => 'ios', 'target' => QrTarget::Store, 'in_app' => true, 'created_at' => now()->subDays(2)]);
     QrVisit::factory()->create(['source' => 'ulotka', 'platform' => 'android', 'target' => QrTarget::Landing, 'created_at' => now()->subDays(31)]);
 
     $this->artisan('qr:stats')
-        ->expectsTable(['Source', 'Platform', 'Target', 'Visits'], [['naklejka', 'ios', 'store', 2]])
-        ->expectsOutputToContain('Total: 2 visits in the last 30 days')
+        ->expectsTable(['Source', 'Platform', 'Target', 'In-app', 'Visits'], [
+            ['naklejka', 'ios', 'store', 'no', 2],
+            ['naklejka', 'ios', 'store', 'yes', 1],
+        ])
+        ->expectsOutputToContain('Total: 3 visits in the last 30 days')
         ->assertSuccessful();
 });
 
@@ -18,7 +22,7 @@ it('narrows the window with --days', function () {
     QrVisit::factory()->create(['source' => 'tiktok', 'platform' => 'android', 'target' => QrTarget::Store, 'created_at' => now()->subHours(5)]);
 
     $this->artisan('qr:stats', ['--days' => 1])
-        ->expectsTable(['Source', 'Platform', 'Target', 'Visits'], [['tiktok', 'android', 'store', 1]])
+        ->expectsTable(['Source', 'Platform', 'Target', 'In-app', 'Visits'], [['tiktok', 'android', 'store', 'no', 1]])
         ->assertSuccessful();
 });
 

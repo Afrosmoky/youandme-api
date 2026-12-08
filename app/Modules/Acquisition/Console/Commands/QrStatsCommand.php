@@ -18,7 +18,7 @@ class QrStatsCommand extends Command
 {
     protected $signature = 'qr:stats {--days=30 : How many days back to count}';
 
-    protected $description = 'Show QR code visits per source, platform and target.';
+    protected $description = 'Show QR code visits per source, platform, target and in-app browser.';
 
     public function handle(): int
     {
@@ -40,8 +40,8 @@ class QrStatsCommand extends Command
         }
 
         $this->table(
-            ['Source', 'Platform', 'Target', 'Visits'],
-            array_map(fn (QrStatsRow $row): array => [$row->source, $row->platform, $row->target, $row->visits], $rows),
+            ['Source', 'Platform', 'Target', 'In-app', 'Visits'],
+            array_map(fn (QrStatsRow $row): array => [$row->source, $row->platform, $row->target, $row->inApp ? 'yes' : 'no', $row->visits], $rows),
         );
 
         $total = array_sum(array_map(fn (QrStatsRow $row): int => $row->visits, $rows));

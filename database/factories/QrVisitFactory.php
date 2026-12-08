@@ -23,6 +23,7 @@ class QrVisitFactory extends Factory
             'source' => 'naklejka',
             'platform' => $this->faker->randomElement(['ios', 'android', 'other']),
             'target' => QrTarget::Landing,
+            'in_app' => false,
         ];
     }
 }

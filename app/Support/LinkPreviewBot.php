@@ -22,6 +22,7 @@ final readonly class LinkPreviewBot
         'TelegramBot',
         'Discordbot',
         'LinkedInBot',
+        'Applebot',
     ];
 
     public static function matches(?string $userAgent): bool

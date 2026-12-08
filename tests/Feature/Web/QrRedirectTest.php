@@ -123,11 +123,17 @@ it('redirects but does not count a HEAD request', function () {
     expect(qrVisits())->toBe([]);
 });
 
-it('redirects but does not count a link preview bot', function (string $userAgent) {
+it('shows a link preview bot the landing share card and does not count it', function (string $userAgent) {
     expect(LinkPreviewBot::matches($userAgent))->toBeTrue();
 
-    $this->withHeader('User-Agent', $userAgent)->get('/get?s=ig-bio')->assertStatus(302);
+    $response = $this->withHeader('User-Agent', $userAgent)->get('/get?s=ig-bio')
+        ->assertOk()
+        ->assertSee('<meta property="og:image" content="https://jaity.app/images/og-premiera.jpg">', escape: false)
+        ->assertSee('<meta name="twitter:card" content="summary_large_image">', escape: false)
+        ->assertSee('<meta name="robots" content="noindex">', escape: false);
 
+    expect($response->headers->get('X-Robots-Tag'))->toBe('noindex');
+    expect($response->headers->getCookies())->toBe([]);
     expect(qrVisits())->toBe([]);
 })->with([
     'Facebook' => ['facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)'],
@@ -136,7 +142,16 @@ it('redirects but does not count a link preview bot', function (string $userAgen
     'WhatsApp' => ['WhatsApp/2.23.20.0 A'],
     'Slack' => ['Slackbot-LinkExpanding 1.0 (+https://api.slack.com/robots)'],
     'Telegram' => ['TelegramBot (like TwitterBot)'],
+    'Applebot' => ['Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Safari/605.1.15 (Applebot/0.1; +http://www.apple.com/go/applebot)'],
 ]);
+
+it('gives a preview bot the plain redirect on HEAD', function () {
+    $this->call('HEAD', '/get?s=ig-bio', server: ['HTTP_USER_AGENT' => 'facebookexternalhit/1.1'])
+        ->assertStatus(302)
+        ->assertRedirect(QrRedirectController::LANDING_URL);
+
+    expect(qrVisits())->toBe([]);
+});
 
 it('does not mistake a phone browser for a preview bot', function (string $userAgent) {
     expect(LinkPreviewBot::matches($userAgent))->toBeFalse();
