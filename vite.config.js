@@ -7,7 +7,7 @@ import tailwindcss from '@tailwindcss/vite';
 export default defineConfig({
     plugins: [
         laravel({
-            input: ['resources/css/landing.css'],
+            input: ['resources/css/landing.css', 'resources/js/consent.js'],
             refresh: true,
         }),
         tailwindcss(),

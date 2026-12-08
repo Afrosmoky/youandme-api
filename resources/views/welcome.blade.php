@@ -14,7 +14,13 @@
     {{-- The two files the first screen draws with; the rest load on demand. --}}
     <link rel="preload" href="/fonts/belleza-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/alegreya-latin.woff2" as="font" type="font/woff2" crossorigin>
-    @vite('resources/css/landing.css')
+    {{-- Meta Pixel switch: a numeric ID from META_PIXEL_ID, anything else
+         counts as unset and the page carries no banner and no consent script. --}}
+    @php
+        $metaPixelId = (string) config('services.meta.pixel_id');
+        $hasMetaPixel = preg_match('/^\d+$/', $metaPixelId) === 1;
+    @endphp
+    @vite($hasMetaPixel ? ['resources/css/landing.css', 'resources/js/consent.js'] : 'resources/css/landing.css')
 </head>
 <body class="font-body text-cream antialiased overflow-x-hidden">
 
@@ -149,9 +155,17 @@
             <a href="mailto:kontakt@jaity.app" class="text-sand hover:text-goldLight transition-colors text-sm tracking-wider uppercase">kontakt@jaity.app</a>
         </div>
 
+        @if ($hasMetaPixel)
+            <button type="button" data-consent-settings class="text-sand/60 hover:text-goldLight transition-colors text-xs tracking-wider uppercase">Ustawienia cookies</button>
+        @endif
+
         <p class="text-sand/40 text-xs">© <span id="year">2026</span> Ja i Ty. Wszystkie prawa zastrzeżone.</p>
     </div>
 </footer>
+
+@if ($hasMetaPixel)
+    @include('partials.consent-banner', ['pixelId' => $metaPixelId])
+@endif
 
 <script>
     // --- Fade-in na scroll ---

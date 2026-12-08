@@ -60,6 +60,13 @@ return [
         'credentials' => env('FCM_CREDENTIALS'),
     ],
 
+    // Meta Pixel on the landing page (ad measurement). Empty means no banner
+    // and no Meta script at all. Loaded only after the visitor's consent, by
+    // resources/js/consent.js.
+    'meta' => [
+        'pixel_id' => env('META_PIXEL_ID'),
+    ],
+
     'ses' => [
         'key' => env('AWS_ACCESS_KEY_ID'),
         'secret' => env('AWS_SECRET_ACCESS_KEY'),

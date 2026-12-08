@@ -1,11 +1,17 @@
 {
   "resources/css/landing.css": {
-    "file": "assets/landing-XjLt0RvB.css",
+    "file": "assets/landing-Bo9fdCSp.css",
     "name": "landing",
     "names": [
       "landing.css"
     ],
     "src": "resources/css/landing.css",
+    "isEntry": true
+  },
+  "resources/js/consent.js": {
+    "file": "assets/consent-c9qX6pFt.js",
+    "name": "consent",
+    "src": "resources/js/consent.js",
     "isEntry": true
   }
 }
