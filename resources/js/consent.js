@@ -80,12 +80,20 @@ function revokePixel() {
     }
 }
 
+// While the banner is open, the page gets bottom padding as tall as the banner,
+// so its end (store badges, footer) can always be scrolled clear of it.
+const reserveSpace = () => {
+    document.body.style.paddingBottom = banner.hidden ? '' : banner.offsetHeight + 'px';
+};
+
 function showBanner() {
     banner.hidden = false;
+    reserveSpace();
 }
 
 function hideBanner() {
     banner.hidden = true;
+    reserveSpace();
 }
 
 function decide(value) {
@@ -100,6 +108,10 @@ function decide(value) {
 }
 
 if (banner && pixelId !== '') {
+    if ('ResizeObserver' in window) {
+        new ResizeObserver(reserveSpace).observe(banner);
+    }
+
     banner.querySelector('[data-consent="accept"]')?.addEventListener('click', () => decide(GRANTED));
     banner.querySelector('[data-consent="reject"]')?.addEventListener('click', () => decide(DENIED));
 
