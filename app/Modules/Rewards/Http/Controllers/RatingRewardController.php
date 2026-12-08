@@ -2,34 +2,31 @@
 
 namespace App\Modules\Rewards\Http\Controllers;
 
-use App\Modules\Rewards\Actions\ClaimRatingRewardAction;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
- * POST /rating-reward — the one-time credit bonus for asking the OS to show the
- * app-rating prompt. The client calls this right after requestReview(); there is
- * nothing to wait for, since In-App Review has no callback.
+ * POST /rating-reward — retired. Rating the app gives nothing any more: a reward
+ * for a store rating breaks App Store (3.2.2, 5.6.1) and Google Play rules on
+ * incentivised reviews. Share and referral rewards are not ratings and stay.
  *
- * The couple comes from the token; the response is idempotent — always 200
- * {claimed:true} (a repeat call is a no-op, not a 409), so the client never has
- * to track whether it already claimed.
+ * The endpoint stays because released builds (iOS 7, Android 6) still call it
+ * after requestReview(). They parse only `claimed` as a boolean and ignore its
+ * value, so the honest `false` changes nothing for them, while an error would
+ * only skip their thank-you alert. Nothing is written: credits granted before
+ * the retirement stay, and so does couple_rewards.rating_reward_claimed_at.
  */
 final class RatingRewardController
 {
     public function store(Request $request): JsonResponse
     {
-        $coupleId = $request->user()->active_couple_id;
-
-        // A token whose user has no couple has no reward account to credit — 404,
-        // the same guard as the share and ad rewards.
-        if ($coupleId === null) {
+        // Same 404 for a token whose user has no couple as before the
+        // retirement, so released builds see the status codes they always did.
+        if ($request->user()->active_couple_id === null) {
             throw new NotFoundHttpException;
         }
 
-        ClaimRatingRewardAction::run($coupleId);
-
-        return response()->json(['claimed' => true]);
+        return response()->json(['claimed' => false]);
     }
 }

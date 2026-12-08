@@ -12,6 +12,9 @@ use Illuminate\Database\Eloquent\Model;
  * No ulid — it is not addressed from the client (same as couple_weekly_rituals).
  * couple_id is a plain cross-module FK to Game's couples (DR-009); Rewards holds
  * the id as a value and never loads the Couple model.
+ *
+ * rating_reward_claimed_at is history only: the rating reward is retired and
+ * nothing writes the column any more, but the stamps of past claims are kept.
  */
 class CoupleReward extends Model
 {

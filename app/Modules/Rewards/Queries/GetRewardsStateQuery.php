@@ -38,7 +38,6 @@ final class GetRewardsStateQuery
             // for both the account screen and the unlock response.
             credits: GetCreditBalanceQuery::run($coupleId),
             shareRewardClaimed: $account?->share_reward_claimed_at !== null,
-            ratingRewardClaimed: $account?->rating_reward_claimed_at !== null,
             adsRemainingToday: max(0, AdRewardPolicy::DAILY_CAP - $adsToday),
         );
     }

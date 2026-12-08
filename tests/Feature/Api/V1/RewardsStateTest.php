@@ -6,6 +6,7 @@ use App\Modules\Game\Support\UnlockSource;
 use App\Modules\Rewards\Actions\GrantCreditsAction;
 use App\Modules\Rewards\Actions\GrantVerifiedAdRewardAction;
 use App\Modules\Rewards\Actions\IssueAdRewardNonceAction;
+use App\Modules\Rewards\Models\CoupleReward;
 use Carbon\CarbonImmutable;
 use Illuminate\Routing\Route as RoutingRoute;
 use Illuminate\Support\Facades\Route;
@@ -39,10 +40,12 @@ test('a fresh couple reads a zero balance without an account row', function (): 
             // The original shape — released builds read these.
             'credits' => 0,
             'share_reward_claimed' => false,
-            'rating_reward_claimed' => false,
+            // Rating is retired: frozen at true so released builds show no
+            // "+N kart" under it (see RewardsController).
+            'rating_reward_claimed' => true,
             // Added for the client's own copy of the numbers (additive).
             'share_reward_credits' => 5,
-            'rating_reward_credits' => 5,
+            'rating_reward_credits' => 0,
             'unlock_cost_credits' => 1,
             'locked_remaining' => 0,
             'ads' => ['remaining_today' => 5, 'daily_cap' => 5, 'credits_per_ad' => 1],
@@ -59,7 +62,7 @@ test('the balance reflects granted credits and claimed one-time rewards', functi
     $this->getJson('/api/v1/rewards')
         ->assertOk()
         ->assertJsonPath('share_reward_claimed', true)
-        ->assertJsonPath('rating_reward_claimed', false)
+        ->assertJsonPath('rating_reward_claimed', true)
         // 7 granted + the share bonus.
         ->assertJsonPath('credits', fn (int $credits): bool => $credits > 7);
 });
@@ -110,3 +113,17 @@ test('a user without a couple has no reward account', function (): void {
 
     $this->getJson('/api/v1/rewards')->assertNotFound();
 });
+
+test('rating is never offered, whatever the account says about past claims', function (bool $claimedBefore): void {
+    $user = createUserWithCouple();
+    if ($claimedBefore) {
+        $account = CoupleReward::query()->create(['couple_id' => activeCoupleOf($user)->id]);
+        $account->forceFill(['rating_reward_claimed_at' => now()->subMonth()])->save();
+    }
+    Sanctum::actingAs($user);
+
+    $this->getJson('/api/v1/rewards')
+        ->assertOk()
+        ->assertJsonPath('rating_reward_claimed', true)
+        ->assertJsonPath('rating_reward_credits', 0);
+})->with(['new couple' => [false], 'claimed before the retirement' => [true]]);

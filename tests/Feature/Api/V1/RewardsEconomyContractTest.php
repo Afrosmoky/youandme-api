@@ -18,11 +18,13 @@ use Laravel\Sanctum\Sanctum;
  | the other way round) — and remember that builds already on people's phones keep
  | the old copy until they update. Changing a value is a product decision
  | (Wiktoria), not a refactor.
+ |
+ | The rating reward is retired: mobile's RATING_REWARD_CREDITS (5) is now stale
+ | on purpose and goes in the next mobile build; the server grants nothing.
  */
 
 test('the reward values and the card price are the ones the mobile app copies', function (): void {
     expect(OneTimeRewardPolicy::SHARE_REWARD_CREDITS)->toBe(5)
-        ->and(OneTimeRewardPolicy::RATING_REWARD_CREDITS)->toBe(5)
         ->and(CardUnlockPrice::CREDITS)->toBe(1)
         ->and(AdRewardPolicy::CREDITS_PER_AD)->toBe(1);
 });
@@ -33,7 +35,8 @@ test('GET /rewards reports exactly those values', function (): void {
     $this->getJson('/api/v1/rewards')
         ->assertOk()
         ->assertJsonPath('share_reward_credits', 5)
-        ->assertJsonPath('rating_reward_credits', 5)
+        // Retired: a frozen 0, not a policy value (see RewardsController).
+        ->assertJsonPath('rating_reward_credits', 0)
         ->assertJsonPath('unlock_cost_credits', 1)
         ->assertJsonPath('ads.credits_per_ad', 1);
 });

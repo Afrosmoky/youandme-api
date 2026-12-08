@@ -48,9 +48,17 @@ final class RewardsController
         return response()->json([
             'credits' => $state->credits,
             'share_reward_claimed' => $state->shareRewardClaimed,
-            'rating_reward_claimed' => $state->ratingRewardClaimed,
+            // The rating reward is retired (store rules, see RatingRewardController).
+            // These two fields are a frozen contract for released builds (iOS 7,
+            // Android 6), not economy values. Those builds show "+5 kart" under
+            // "Oceń aplikację" from their own constant whenever this flag is false,
+            // and fail to parse the whole response if it is missing or null, so
+            // `true` (shown as "Odebrane") is the only state that promises no
+            // cards. They do not read rating_reward_credits; 0 says what rating
+            // gives now. Do not derive either from the account.
+            'rating_reward_claimed' => true,
             'share_reward_credits' => OneTimeRewardPolicy::SHARE_REWARD_CREDITS,
-            'rating_reward_credits' => OneTimeRewardPolicy::RATING_REWARD_CREDITS,
+            'rating_reward_credits' => 0,
             'unlock_cost_credits' => CardUnlockPrice::CREDITS,
             'locked_remaining' => $deck->lockedRemaining(),
             'ads' => [

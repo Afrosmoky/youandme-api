@@ -9,12 +9,12 @@ namespace App\Modules\Rewards\Support;
  * Extracted from the claim Actions when a second reader appeared — GET /rewards
  * now reports these values, so the mobile app stops keeping its own copy (same
  * move as AdRewardPolicy in P7). Pinned by RewardsEconomyContractTest.
+ *
+ * There is no rating reward: it was retired (store rules forbid rewarding
+ * ratings), see RatingRewardController.
  */
 final class OneTimeRewardPolicy
 {
     /** Credits granted for calling the native share dialog (once per couple). */
     public const SHARE_REWARD_CREDITS = 5;
-
-    /** Credits granted for asking for the store rating prompt (once per couple). */
-    public const RATING_REWARD_CREDITS = 5;
 }

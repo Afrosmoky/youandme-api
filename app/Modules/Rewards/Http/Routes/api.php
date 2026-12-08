@@ -28,7 +28,7 @@ Route::prefix('v1')->middleware('auth:sanctum')->group(function (): void {
     Route::post('ad-reward/nonce', [AdRewardNonceController::class, 'store'])
         ->middleware('throttle:20,1');
 
-    // One-time app-rating reward (rewards asking for the prompt — In-App Review
-    // reports nothing back). Idempotent, like the share reward.
+    // Retired app-rating reward: always 200 {claimed:false}, writes nothing. Kept
+    // for released builds that still call it (see RatingRewardController).
     Route::post('rating-reward', [RatingRewardController::class, 'store']);
 });
