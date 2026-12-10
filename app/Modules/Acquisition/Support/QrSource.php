@@ -15,16 +15,32 @@ final readonly class QrSource
     /** An `s` that is not a source we could have printed. */
     public const string INVALID = 'nieznane';
 
+    /** Campaign name in store links when `s` is missing or invalid. */
+    public const string DIRECT = 'direct';
+
     public static function normalize(mixed $raw): string
     {
         if ($raw === null || $raw === '') {
             return self::MISSING;
         }
 
-        if (! is_string($raw) || preg_match('/\A[a-z0-9-]{1,40}\z/', $raw) !== 1) {
-            return self::INVALID;
-        }
+        return self::isValid($raw) ? $raw : self::INVALID;
+    }
 
-        return $raw;
+    /**
+     * The source as a campaign name for the store consoles. Unlike normalize(),
+     * a missing and an invalid `s` fall into one bucket ($fallback): the
+     * consoles only need to tell campaigns apart. The 40-character cap of the
+     * shape also keeps it within App Store Connect's limit for `ct`.
+     */
+    public static function campaign(mixed $raw, string $fallback = self::DIRECT): string
+    {
+        return self::isValid($raw) ? $raw : $fallback;
+    }
+
+    /** @phpstan-assert-if-true string $raw */
+    private static function isValid(mixed $raw): bool
+    {
+        return is_string($raw) && preg_match('/\A[a-z0-9-]{1,40}\z/', $raw) === 1;
     }
 }

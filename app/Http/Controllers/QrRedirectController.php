@@ -3,7 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Modules\Acquisition\Actions\RecordQrVisitAction;
+use App\Modules\Acquisition\Support\QrSource;
 use App\Modules\Acquisition\Support\QrTarget;
+use App\Modules\Acquisition\Support\StoreLink;
 use App\Support\DevicePlatform;
 use App\Support\InAppBrowser;
 use App\Support\LinkPreviewBot;
@@ -31,6 +33,10 @@ use function Illuminate\Support\defer;
  * In there a redirect to the store, or an itms-apps:// link (tested live:
  * Messenger on iOS ignores it), may not reach the store app; the landing
  * page's https store badges do.
+ *
+ * Store redirects carry the source (?s=) in each store's campaign parameters
+ * (StoreLink), so the store consoles show installs per campaign; an in-app
+ * browser takes it to the landing page as ?s= for the store badges there.
  *
  * Link-preview bots get a page (200) with the landing page's share card
  * instead of the redirect, so a /get link pasted into a chat looks like
@@ -68,6 +74,7 @@ final class QrRedirectController extends Controller
 
         if (! $isHead) {
             $source = $request->query('s');
+            $url = $this->tagged($url, $target, $platform, $inApp, $source);
 
             defer(function () use ($source, $platform, $target, $inApp): void {
                 try {
@@ -84,6 +91,34 @@ final class QrRedirectController extends Controller
         }
 
         return redirect()->away($url, 302)->header('Cache-Control', 'no-store');
+    }
+
+    /**
+     * The campaign travels with the visitor (GET only; HEAD keeps the plain
+     * URL). Straight to the store: in the store's own campaign parameters. To
+     * the landing page from a social app's built-in browser: as ?s=, which the
+     * landing page's store badges pick up, so an ad opened in Instagram is
+     * still credited to its campaign. Desktops and phones whose listing is not
+     * live yet go to the plain landing page: they cannot install from there.
+     * Only a valid source is passed on, never raw text from the query string.
+     */
+    private function tagged(string $url, QrTarget $target, DevicePlatform $platform, bool $inApp, mixed $source): string
+    {
+        if ($target === QrTarget::Store) {
+            $campaign = QrSource::campaign($source);
+
+            return $platform === DevicePlatform::Ios
+                ? StoreLink::ios($url, (string) config('store.ios_provider_token'), $campaign)
+                : StoreLink::android($url, $campaign);
+        }
+
+        $campaign = QrSource::campaign($source, '');
+
+        if (! $inApp || $campaign === '') {
+            return $url;
+        }
+
+        return '/?s='.$campaign.'#pobierz';
     }
 
     private function page(View $view): Response

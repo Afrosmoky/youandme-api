@@ -36,7 +36,7 @@ it('sends an iPhone to the App Store', function () {
 it('sends an Android phone to Google Play', function () {
     $this->withHeader('User-Agent', ANDROID_UA)->get('/get?s=ulotka')
         ->assertStatus(302)
-        ->assertRedirect(PLAY_URL);
+        ->assertRedirect(PLAY_URL.'&referrer=utm_source%3Dulotka%26utm_medium%3Djaity_get%26utm_campaign%3Dulotka');
 
     expect(qrVisits())->toBe([['source' => 'ulotka', 'platform' => 'android', 'target' => 'store']]);
 });
@@ -57,7 +57,8 @@ it('sends a phone to the landing page while its store listing is not set', funct
 it('switches each platform on its own', function () {
     config(['store.ios_url' => '', 'store.android_url' => PLAY_URL]);
 
-    $this->withHeader('User-Agent', ANDROID_UA)->get('/get')->assertRedirect(PLAY_URL);
+    $this->withHeader('User-Agent', ANDROID_UA)->get('/get')
+        ->assertRedirect(PLAY_URL.'&referrer=utm_source%3Ddirect%26utm_medium%3Djaity_get%26utm_campaign%3Ddirect');
     $this->withHeader('User-Agent', IPHONE_UA)->get('/get')->assertRedirect(QrRedirectController::LANDING_URL);
 });
 

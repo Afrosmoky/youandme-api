@@ -15,6 +15,11 @@ return [
     // e.g. https://play.google.com/store/apps/details?id=com.youandmemobile
     'android_url' => env('STORE_URL_ANDROID', ''),
 
+    // Provider token from App Store Connect (App Analytics > Campaigns), added
+    // to App Store links as pt= with the campaign as ct=. Empty = App Store
+    // links stay untagged.
+    'ios_provider_token' => env('STORE_IOS_PROVIDER_TOKEN', ''),
+
     /*
     | Built-in browsers of social apps, matched case-sensitively anywhere in the
     | User-Agent. A redirect to the store may not reach the store app from in

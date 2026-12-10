@@ -105,12 +105,24 @@
 <!-- ===== POBIERZ ===== -->
 {{-- Target of the QR redirect (/get) for desktops and for phones whose store
      listing is not live yet. Each store button appears once its STORE_URL_* is
-     set (config/store.php), the same per-platform switch the redirect uses. --}}
+     set (config/store.php), the same per-platform switch the redirect uses.
+     The badges carry a campaign for the store consoles: the ?s= that /get
+     passes on from a social app's built-in browser, else "landing". The
+     landing page itself counts nothing (only /get writes qr_visits). --}}
+@use('App\Modules\Acquisition\Support\QrSource')
+@use('App\Modules\Acquisition\Support\StoreLink')
 @php
     $iosUrl = config('store.ios_url');
     $androidUrl = config('store.android_url');
     $hasIos = is_string($iosUrl) && $iosUrl !== '';
     $hasAndroid = is_string($androidUrl) && $androidUrl !== '';
+    $storeCampaign = QrSource::campaign(request()->query('s'), StoreLink::LANDING_CAMPAIGN);
+    if ($hasIos) {
+        $iosUrl = StoreLink::ios($iosUrl, (string) config('store.ios_provider_token'), $storeCampaign);
+    }
+    if ($hasAndroid) {
+        $androidUrl = StoreLink::android($androidUrl, $storeCampaign);
+    }
 @endphp
 <section id="pobierz" class="py-12 sm:py-16 px-6 border-t border-gold/10">
     <div class="max-w-3xl mx-auto text-center">

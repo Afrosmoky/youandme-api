@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\DB;
 /*
  | /get inside social apps' built-in browsers: a redirect to the landing page
  | (whose https store badges reach the store app; itms-apps:// did not, in
- | Messenger on iOS), counted as in_app. Plain browsers: QrRedirectTest.
+ | Messenger on iOS), with the source passed on as ?s=, counted as in_app. Plain browsers: QrRedirectTest.
  */
 
 const INAPP_APP_STORE_URL = 'https://apps.apple.com/pl/app/id6800611534';
@@ -37,7 +37,7 @@ function inAppQrVisits(): array
 it('sends a social app\'s built-in browser to the landing page, marked in-app', function (string $userAgent, string $platform) {
     $this->withHeader('User-Agent', $userAgent)->get('/get?s=ig-bio')
         ->assertStatus(302)
-        ->assertRedirect('/#pobierz')
+        ->assertRedirect('/?s=ig-bio#pobierz')
         ->assertHeader('Cache-Control', 'no-store, private');
 
     expect(inAppQrVisits())->toBe([['source' => 'ig-bio', 'platform' => $platform, 'target' => 'landing', 'in_app' => true]]);
@@ -67,7 +67,7 @@ it('still redirects plain browsers and counts them as not in-app', function (str
     expect(inAppQrVisits())->toBe([['source' => 'naklejka', 'platform' => $platform, 'target' => $target, 'in_app' => false]]);
 })->with([
     'Safari iOS' => [SAFARI_IOS_UA, INAPP_APP_STORE_URL, 'ios', 'store'],
-    'Chrome Android' => [CHROME_ANDROID_UA, INAPP_PLAY_URL, 'android', 'store'],
+    'Chrome Android' => [CHROME_ANDROID_UA, INAPP_PLAY_URL.'&referrer=utm_source%3Dnaklejka%26utm_medium%3Djaity_get%26utm_campaign%3Dnaklejka', 'android', 'store'],
     'desktop' => [CHROME_DESKTOP_UA, '/#pobierz', 'other', 'landing'],
 ]);
 
